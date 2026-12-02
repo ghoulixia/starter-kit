@@ -44,6 +44,13 @@ from smart_buildings.baselines.pid import PIDPolicy
 # from. They are base classes, not runnable policies, so only the leaf is
 # imported here.
 from smart_buildings.baselines.pid_plus import PIDWaterResetPolicy
+from smart_buildings.baselines.simple_rule import (
+    FastRampFanPolicy,
+    ProportionalFanPolicy,
+    SimpleRulePolicy,
+    ZoneDemandAhuPolicy,
+    ZoneVavPolicy,
+)
 from smart_buildings.baselines.transfer_policy import TransferPolicy
 
 # Gin registration imports. These are intentionally kept even if not directly
@@ -77,19 +84,15 @@ from smart_buildings.smart_control.utils.scenario_generator import (
 
 # Runnable policies, keyed by what you pass to --policies.
 #
-# "transfer" is the template you edit: it lives in baselines/transfer_policy.py,
-# ships returning the zero action, and its module docstring is the interface
-# contract. Register your own policy here.
-#
-# The other five are hand-written reference controllers. Four of them --
-# bang_bang, fixed_setpoint, pid and pid_water -- form the fixed baseline set
-# that defines the leaderboard scale; see BASELINES in score_leaderboard.py.
-# `all_off` is provided so you can see what an unconditioned building costs,
-# and is deliberately not part of that set.
-#
-# There is no learned baseline, and no policy here requires torch.
+# "transfer" is the submission policy; "simple_rule" is a local comparison policy.
+# The four reference baselines are listed in score_leaderboard.py.
 POLICY_MAP: dict[str, type[Any]] = {
     "transfer": TransferPolicy,
+    "simple_rule": SimpleRulePolicy,
+    "simple_rule_prop_fan": ProportionalFanPolicy,
+    "simple_rule_fast_fan": FastRampFanPolicy,
+    "simple_rule_zone_vav": ZoneVavPolicy,
+    "simple_rule_zone_ahu": ZoneDemandAhuPolicy,
     # The baseline set.
     "bang_bang": BangBangPolicy,
     "fixed_setpoint": FixedSetpointPolicy,
